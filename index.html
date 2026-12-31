@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0c1411" />
+  <meta name="description" content="Coming Tân Lập: Cảnh quan săn mây điện gió, văn hóa bản địa Bru - Vân Kiều, con người, ẩm thực và bản đồ điểm dừng chân xã Tân Lập, tỉnh Quảng Trị." />
+  <title>Coming Tân Lập, Quảng Trị</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --bg: #0c1411;
+      --bg-alt: #131c18;
+      --surface: #17221d;
+      --ink: #eef1ef;
+      --ink-secondary: #a1aea8;
+      --ink-muted: #74827c;
+      --accent: #d99752;
+      --accent-hover: #e7b073;
+      --status-active: #6bbf8e;
+      --line: rgba(238, 241, 239, 0.12);
+      --line-strong: rgba(238, 241, 239, 0.26);
+      --font-serif: "Fraunces", Georgia, serif;
+      --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      --container: 1200px;
+      --radius: 2px;
+      --transition: 0.22s ease;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      line-height: 1.75;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    button { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--accent);
+      color: var(--bg);
+      padding: 10px 16px;
+      font-weight: 600;
+      z-index: 200;
+    }
+    .skip-link:focus { left: 16px; top: 16px; }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 50;
+      border-bottom: 1px solid transparent;
+      transition: background var(--transition), border-color var(--transition);
+    }
+    .site-header.is-scrolled {
+      background: rgba(12, 20, 17, 0.96);
+      border-bottom-color: var(--line);
+    }
+    .header-inner {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .site-header.is-scrolled .header-inner { padding: 14px 24px; }
+
+    .brand {
+      text-decoration: none;
+      display: inline-flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+    .brand-loc {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 14px;
+    }
+    .main-nav a {
+      text-decoration: none;
+      color: var(--ink-secondary);
+      padding: 4px 0;
+      border-bottom: 1px solid transparent;
+      transition: color var(--transition), border-color var(--transition);
+    }
+    .main-nav a:hover,
+    .main-nav a.is-active {
+      color: var(--ink);
+      border-bottom-color: var(--accent);
+    }
+    .main-nav a.nav-map {
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: 7px 14px;
+    }
+    .main-nav a.nav-map:hover,
+    .main-nav a.nav-map.is-active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .menu-btn {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      color: var(--ink);
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .mobile-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--bg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity var(--transition), visibility var(--transition);
+    }
+    .mobile-drawer.is-open { opacity: 1; visibility: visible; }
+    .mobile-drawer-close {
+      position: absolute;
+      top: 18px;
+      right: 24px;
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      color: var(--ink);
+      padding: 7px 13px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .mobile-drawer nav {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .mobile-drawer nav a {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      text-decoration: none;
+      color: var(--ink);
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+    .mobile-drawer nav a span {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      height: 100svh;
+      min-height: 620px;
+      max-height: 980px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .hero-media {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+    .hero-media img,
+    .hero-media video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+    }
+    /* Lop phu toi chuc nang giu do tuong phan chu ben trai va mep tren, de trong ben phai cho 4 tru dien gio */
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(180deg, rgba(12, 20, 17, 0.52) 0%, rgba(12, 20, 17, 0) 24%, rgba(12, 20, 17, 0.18) 68%, #0c1411 100%),
+        linear-gradient(90deg, rgba(12, 20, 17, 0.8) 0%, rgba(12, 20, 17, 0.42) 40%, rgba(12, 20, 17, 0) 68%);
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 24px 64px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 32px;
+    }
+    .hero-copy { max-width: 540px; }
+    .hero-kicker {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 14px;
+    }
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(42px, 5.8vw, 72px);
+      font-weight: 400;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      margin: 0 0 20px;
+      color: var(--ink);
+    }
+    .hero-title em {
+      display: block;
+      font-style: italic;
+      color: var(--accent-hover);
+    }
+    .hero-lead {
+      font-size: 15.5px;
+      line-height: 1.72;
+      color: rgba(238, 241, 239, 0.88);
+      margin: 0 0 28px;
+      max-width: 460px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: var(--bg);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition);
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .video-toggle {
+      background: rgba(12, 20, 17, 0.72);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      color: var(--ink);
+      padding: 8px 14px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: border-color var(--transition), color var(--transition);
+    }
+    .video-toggle:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Editorial Sections */
+    .section {
+      padding: 104px 0;
+      border-top: 1px solid var(--line);
+    }
+    .section-alt { background: var(--bg-alt); }
+
+    .section-index {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 12px;
+    }
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(28px, 3.6vw, 44px);
+      font-weight: 400;
+      line-height: 1.16;
+      letter-spacing: -0.015em;
+      margin: 0 0 18px;
+      color: var(--ink);
+    }
+    .section-lead {
+      color: var(--ink-secondary);
+      margin: 0 0 20px;
+      max-width: 560px;
+    }
+
+    /* Loi ngo */
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+    .intro-statement {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(24px, 2.8vw, 34px);
+      line-height: 1.48;
+      color: var(--ink);
+      margin: 0 0 24px;
+      max-width: 780px;
+    }
+    .intro-note {
+      color: var(--ink-secondary);
+      max-width: 640px;
+      margin: 0;
+    }
+
+    /* Khung anh sach, khong phu the trang tri */
+    .photo-figure { margin: 0; }
+    .photo-frame {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .photo-caption {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 10px;
+    }
+
+    .text-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--line-strong);
+      padding: 6px 0;
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color var(--transition), border-color var(--transition);
+    }
+    .text-action:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .text-action svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+    }
+
+    /* 01. San may dien gio */
+    .section-head-split {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 48px;
+      align-items: end;
+      margin-bottom: 60px;
+    }
+    .section-head-split .section-lead { margin-bottom: 0; }
+
+    .feature-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 84px;
+    }
+    .cloud-feature {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .cloud-feature.is-reversed { grid-template-columns: 0.8fr 1.4fr; }
+    .cloud-feature.is-reversed .cloud-media { order: 2; }
+
+    .cloud-media .photo-frame { aspect-ratio: 16 / 10; cursor: pointer; }
+    .cloud-code {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin: 0 0 8px;
+    }
+    .cloud-body h3 {
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 2.5vw, 32px);
+      font-weight: 400;
+      line-height: 1.2;
+      margin: 0 0 8px;
+    }
+    .cloud-subtitle {
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--accent-hover);
+      margin: 0 0 16px;
+    }
+    .cloud-body p {
+      color: var(--ink-secondary);
+      margin: 0 0 22px;
+    }
+    .spec-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding: 16px 0;
+      margin: 0 0 22px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .spec-list dt {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 0 0 2px;
+    }
+    .spec-list dd {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    /* 02 & 03. Split editorial */
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 64px;
+      align-items: center;
+    }
+    .split-layout.is-reversed { grid-template-columns: 0.95fr 1.05fr; }
+    .split-layout.is-reversed .split-media { order: 2; }
+    .split-media .photo-frame { aspect-ratio: 4 / 3; }
+
+    .chapter-list {
+      margin-top: 28px;
+      border-top: 1px solid var(--line);
+    }
+    .chapter-btn {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: color var(--transition), padding-left var(--transition);
+    }
+    .chapter-btn:hover {
+      color: var(--accent);
+      padding-left: 6px;
+    }
+    .chapter-btn span:last-child {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .chapter-btn:hover span:last-child { color: var(--accent); }
+
+    .editorial-quote {
+      margin: 28px 0;
+      padding: 0;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(20px, 2vw, 24px);
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    /* 04. Am thuc 60/40 */
+    .food-head { max-width: 620px; margin-bottom: 52px; }
+    .food-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+    .food-item.is-offset { margin-top: 64px; }
+    .food-item .photo-frame { aspect-ratio: 16 / 10; cursor: pointer; }
+    .food-item.is-offset .photo-frame { aspect-ratio: 4 / 3; }
+    .food-label {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 18px 0 8px;
+    }
+    .food-item h3 {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 400;
+      margin: 0 0 10px;
+    }
+    .food-item p {
+      color: var(--ink-secondary);
+      margin: 0 0 16px;
+    }
+
+    /* 05. Ban do & San vat */
+    .directory-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-bottom: 32px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .directory-head .section-title { margin-bottom: 0; }
+
+    .tab-nav {
+      display: flex;
+      gap: 28px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 8px 0;
+      color: var(--ink-secondary);
+      font-size: 14.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color var(--transition), border-color var(--transition);
+    }
+    .tab-btn.is-active {
+      color: var(--ink);
+      border-bottom-color: var(--accent);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.is-active { display: block; }
+
+    .filter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 7px 14px;
+      color: var(--ink-secondary);
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color var(--transition), color var(--transition), background var(--transition);
+    }
+    .filter-btn:hover {
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    .filter-btn.is-active {
+      border-color: var(--accent);
+      background: rgba(217, 151, 82, 0.12);
+      color: var(--accent-hover);
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 24px;
+    }
+    #map {
+      width: 100%;
+      height: 520px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      z-index: 1;
+    }
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-tip {
+      background: var(--bg-alt);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+    }
+    .leaflet-popup-content { font-family: var(--font-sans); font-size: 13px; }
+    .leaflet-control-layers {
+      background: var(--bg-alt) !important;
+      color: var(--ink) !important;
+      border: 1px solid var(--line-strong) !important;
+      border-radius: var(--radius) !important;
+    }
+
+    .place-list {
+      max-height: 520px;
+      overflow-y: auto;
+      border-top: 1px solid var(--line);
+      padding-right: 6px;
+    }
+    .place-row {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .place-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+    .place-row h3 {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 400;
+      margin: 0;
+    }
+    .place-status {
+      font-size: 12px;
+      color: var(--status-active);
+      white-space: nowrap;
+    }
+    .place-type {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin: 0 0 12px;
+    }
+    .place-actions {
+      display: flex;
+      gap: 18px;
+    }
+    .place-action-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .place-action-btn:hover { text-decoration: underline; }
+
+    /* Nong san */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px 24px;
+    }
+    .product-item .photo-frame { aspect-ratio: 4 / 3; margin-bottom: 14px; }
+    .product-item h3 {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 400;
+      margin: 0 0 6px;
+    }
+    .product-item p {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+    .directory-footnote {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Drawer chi tiet */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(6, 10, 8, 0.78);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity var(--transition), visibility var(--transition);
+    }
+    .drawer-backdrop.is-open { opacity: 1; visibility: visible; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 95;
+      width: min(680px, 100vw);
+      height: 100vh;
+      background: var(--bg-alt);
+      border-left: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+    }
+    .drawer.is-open { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 22px 28px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    .drawer-kicker {
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 6px;
+    }
+    .drawer-title {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 400;
+      line-height: 1.2;
+      margin: 0 0 4px;
+    }
+    .drawer-subtitle {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+    .drawer-close {
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      color: var(--ink);
+      padding: 7px 13px;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .drawer-close:hover { border-color: var(--accent); color: var(--accent); }
+
+    .drawer-body {
+      padding: 26px 28px 36px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .drawer-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .gallery-btn {
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+      cursor: zoom-in;
+      aspect-ratio: 16 / 10;
+    }
+    .gallery-btn:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+    .gallery-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+    .drawer-prose h4 {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 400;
+      color: var(--accent-hover);
+      margin: 22px 0 8px;
+    }
+    .drawer-prose p {
+      color: var(--ink-secondary);
+      margin: 0 0 12px;
+    }
+    .drawer-note {
+      margin: 22px 0;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+    .drawer-map { margin-top: 24px; }
+    .drawer-map iframe {
+      width: 100%;
+      height: 260px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+    }
+    .drawer-map .btn-primary { width: 100%; justify-content: center; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(6, 10, 8, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lightbox.is-open { display: flex; }
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 86vh;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      color: var(--ink);
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: #09100d;
+      border-top: 1px solid var(--line);
+      padding: 64px 0 36px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 40px;
+    }
+    .site-footer h4 {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--ink);
+      margin: 0 0 10px;
+    }
+    .site-footer p { margin: 0 0 8px; }
+    .footer-unit { color: var(--accent-hover); font-weight: 500; }
+    .footer-bottom {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .main-nav { display: none; }
+      .menu-btn { display: inline-block; }
+
+      .hero-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding-bottom: 44px;
+      }
+      .hero-scrim {
+        background: linear-gradient(180deg, rgba(12, 20, 17, 0.56) 0%, rgba(12, 20, 17, 0.16) 36%, rgba(12, 20, 17, 0.78) 76%, #0c1411 100%);
+      }
+
+      .section { padding: 72px 0; }
+      .intro-grid,
+      .section-head-split,
+      .cloud-feature,
+      .cloud-feature.is-reversed,
+      .split-layout,
+      .split-layout.is-reversed,
+      .food-grid,
+      .map-grid,
+      .product-grid,
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+      .cloud-feature.is-reversed .cloud-media,
+      .split-layout.is-reversed .split-media { order: 0; }
+      .food-item.is-offset { margin-top: 0; }
+      #map { height: 360px; }
+      .place-list { max-height: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#noi-dung">Chuyển tới nội dung chính</a>
+
+  <header id="site-header" class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#hero">
+        <span class="brand-name">Coming Tân Lập</span>
+        <span class="brand-loc">Quảng Trị</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a href="#san-may">Săn mây</a>
+        <a href="#van-hoa">Văn hóa</a>
+        <a href="#con-nguoi">Con người</a>
+        <a href="#am-thuc">Ẩm thực</a>
+        <a class="nav-map" href="#ban-do">Bản đồ và điểm dừng</a>
+      </nav>
+
+      <button id="menu-open-btn" class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-drawer">Menu</button>
+    </div>
+  </header>
+
+  <div id="mobile-drawer" class="mobile-drawer" aria-hidden="true">
+    <button id="menu-close-btn" class="mobile-drawer-close" type="button">Đóng</button>
+    <nav aria-label="Điều hướng di động">
+      <a href="#san-may"><span>01</span>Săn mây điện gió</a>
+      <a href="#van-hoa"><span>02</span>Văn hóa Bru - Vân Kiều</a>
+      <a href="#con-nguoi"><span>03</span>Con người Tân Lập</a>
+      <a href="#am-thuc"><span>04</span>Ẩm thực địa phương</a>
+      <a href="#ban-do"><span>05</span>Bản đồ và sản vật</a>
+    </nav>
+  </div>
+
+  <main id="noi-dung">
+    <section id="hero" class="hero" aria-label="Giới thiệu xã Tân Lập">
+      <div class="hero-media">
+        <img src="images/hero.jpg" alt="Bình minh biển mây và trụ điện gió tại xã Tân Lập" />
+        <video id="hero-video" autoplay muted loop playsinline preload="metadata" poster="images/hero.jpg">
+          <source src="images/hero.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="hero-kicker">Xã Tân Lập, tỉnh Quảng Trị</p>
+          <h1 class="hero-title">
+            Tân Lập
+            <em>Giữa mây và gió</em>
+          </h1>
+          <p class="hero-lead">
+            Khi bình minh lên trên những triền đồi phía tây Quảng Trị, biển mây ôm lấy cánh quạt điện gió, mở ra nhịp sống vùng cao yên bình và nguyên sơ.
+          </p>
+          <a class="btn-primary" href="#loi-ngo">Bắt đầu câu chuyện</a>
+        </div>
+
+        <button id="video-toggle" class="video-toggle" type="button" aria-pressed="false">Tạm dừng video</button>
+      </div>
+    </section>
+
+    <section id="loi-ngo" class="section">
+      <div class="container">
+        <div class="intro-grid">
+          <div>
+            <p class="section-index">Lời ngỏ</p>
+          </div>
+          <div>
+            <p class="intro-statement">
+              “Không ồn ào phố thị, Tân Lập giữ lại cho mình vẻ nguyên sơ của những sớm mai chạm mây, tiếng cồng chiêng vọng giữa đại ngàn và sự chân thành ấm áp bên bếp lửa quê nhà.”
+            </p>
+            <p class="intro-note">
+              Trang thông tin này ghi lại những khung hình và câu chuyện chân thực về cảnh quan săn mây điện gió, đời sống văn hóa đồng bào Bru - Vân Kiều, con người và sản vật đặc trưng của xã Tân Lập.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="san-may" class="section section-alt">
+      <div class="container">
+        <div class="section-head-split">
+          <div>
+            <p class="section-index">01 Cảnh quan nổi bật</p>
+            <h2 class="section-title">Săn mây trên những triền cánh gió</h2>
+          </div>
+          <p class="section-lead">
+            Khoảng 05:30 đến 07:00 sáng là thời khắc biển mây tụ dày quanh thung lũng, để lại những trụ tua-bin năng lượng xanh vươn lên trong nắng sớm.
+          </p>
+        </div>
+
+        <div class="feature-stack">
+          <article class="cloud-feature">
+            <figure class="photo-figure cloud-media">
+              <div class="photo-frame" data-story="amaccao" role="button" tabindex="0" aria-label="Xem bộ ảnh và chỉ đường Điện gió Amaccao">
+                <img src="images/amaccao-1.jpg" data-fallback="images/dl-cover.jpg" alt="Biển mây bình minh quanh cụm Điện gió Amaccao" />
+              </div>
+              <figcaption class="photo-caption">
+                <span>Khu vực gần tua-bin số 10, Điện gió Amaccao</span>
+                <span>Tư liệu địa phương</span>
+              </figcaption>
+            </figure>
+
+            <div class="cloud-body">
+              <p class="cloud-code">01A</p>
+              <h3>Điện gió Amaccao</h3>
+              <p class="cloud-subtitle">Chạm mây bên cánh gió</p>
+              <p>
+                Giữa không gian tĩnh lặng của vùng cao, những cánh quạt quay chậm rãi trên nền mây trắng. Sáng sớm, khi sương chưa kịp tan, cả triền đồi như tách hẳn khỏi nhịp sống bên dưới.
+              </p>
+              <dl class="spec-list">
+                <div>
+                  <dt>Khung giờ đẹp</dt>
+                  <dd>05:30 - 07:00</dd>
+                </div>
+                <div>
+                  <dt>Hiện trạng</dt>
+                  <dd>Ngắm cảnh ngoài trời</dd>
+                </div>
+              </dl>
+              <button class="text-action" type="button" data-story="amaccao">
+                Xem bộ ảnh và chỉ đường
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+              </button>
+            </div>
+          </article>
+
+          <article class="cloud-feature is-reversed">
+            <figure class="photo-figure cloud-media">
+              <div class="photo-frame" data-story="lienlap" role="button" tabindex="0" aria-label="Xem bộ ảnh và chỉ đường Điện gió Liên Lập">
+                <img src="images/lienlap-1.jpg" data-fallback="images/dl-cover.jpg" alt="Dòng mây trôi qua sườn đồi Điện gió Liên Lập" />
+              </div>
+              <figcaption class="photo-caption">
+                <span>Sườn đồi Điện gió Liên Lập lúc bình minh</span>
+                <span>Tư liệu địa phương</span>
+              </figcaption>
+            </figure>
+
+            <div class="cloud-body">
+              <p class="cloud-code">01B</p>
+              <h3>Điện gió Liên Lập</h3>
+              <p class="cloud-subtitle">Nơi mây dừng chân trên triền gió</p>
+              <p>
+                Địa hình sườn đồi thoáng rộng hướng xuống thung lũng sâu giúp Liên Lập trở thành góc nhìn tĩnh tại để đón bình minh và cảm nhận tiết trời cao nguyên se lạnh.
+              </p>
+              <dl class="spec-list">
+                <div>
+                  <dt>Khung giờ đẹp</dt>
+                  <dd>05:30 - 07:00</dd>
+                </div>
+                <div>
+                  <dt>Hiện trạng</dt>
+                  <dd>Cảnh quan tự nhiên</dd>
+                </div>
+              </dl>
+              <button class="text-action" type="button" data-story="lienlap">
+                Xem bộ ảnh và chỉ đường
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="van-hoa" class="section">
+      <div class="container">
+        <div class="split-layout is-reversed">
+          <figure class="photo-figure split-media">
+            <div class="photo-frame">
+              <img src="images/vh-cover.jpg" alt="Không gian văn hóa truyền thống Bru - Vân Kiều xã Tân Lập" />
+            </div>
+            <figcaption class="photo-caption">
+              <span>Sinh hoạt văn hóa truyền thống Bru - Vân Kiều</span>
+              <span>Tư liệu địa phương</span>
+            </figcaption>
+          </figure>
+
+          <div>
+            <p class="section-index">02 Văn hóa bản địa</p>
+            <h2 class="section-title">Thanh âm đại ngàn và nếp sống Bru - Vân Kiều</h2>
+            <p class="section-lead">
+              Ở Tân Lập, văn hóa hiện diện trong đời sống thường ngày qua tiếng chày giã gạo mùa mới, âm hưởng cồng chiêng và nếp nhà sàn gắn kết cộng đồng qua nhiều thế hệ.
+            </p>
+
+            <div class="chapter-list">
+              <button class="chapter-btn" type="button" data-story="lehoi">
+                <span>Lễ hội và tín ngưỡng</span>
+                <span>Đọc thêm</span>
+              </button>
+              <button class="chapter-btn" type="button" data-story="amnhac">
+                <span>Âm nhạc và dân ca</span>
+                <span>Đọc thêm</span>
+              </button>
+              <button class="chapter-btn" type="button" data-story="khonggian">
+                <span>Không gian sống và cộng đồng</span>
+                <span>Đọc thêm</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="con-nguoi" class="section section-alt">
+      <div class="container">
+        <div class="split-layout">
+          <figure class="photo-figure split-media">
+            <div class="photo-frame">
+              <img src="images/cn-cover.jpg" alt="Nhịp sống thường ngày của người dân xã Tân Lập" />
+            </div>
+            <figcaption class="photo-caption">
+              <span>Nhịp lao động thường ngày của người dân địa phương</span>
+              <span>Tư liệu địa phương</span>
+            </figcaption>
+          </figure>
+
+          <div>
+            <p class="section-index">03 Con người Tân Lập</p>
+            <h2 class="section-title">Mộc mạc, nghĩa tình và bền bỉ giữ đất</h2>
+            <p class="section-lead">
+              Điều khiến người phương xa nhớ lâu nhất khi rời Tân Lập không chỉ là biển mây hay cánh gió, mà là sự chân thành trong từng nụ cười và tinh thần bám đất giữ nghề qua bao mùa nắng gió.
+            </p>
+            <blockquote class="editorial-quote">
+              “Cảnh quan có thể thu hút ánh nhìn đầu tiên, nhưng chính sự chân thành của người Tân Lập mới là điều giữ chân du khách ở lại.”
+            </blockquote>
+            <button class="text-action" type="button" data-story="connguoi">
+              Đọc câu chuyện nhịp sống
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="am-thuc" class="section">
+      <div class="container">
+        <div class="food-head">
+          <p class="section-index">04 Ẩm thực địa phương</p>
+          <h2 class="section-title">Bên bếp lửa Tân Lập</h2>
+          <p class="section-lead">
+            Hai hương vị tiêu biểu gói trọn cả chiều sâu bản địa vùng cao lẫn nét tinh tế của quà quê địa phương.
+          </p>
+        </div>
+
+        <div class="food-grid">
+          <article class="food-item">
+            <div class="photo-frame" data-story="comdongbao" role="button" tabindex="0" aria-label="Khám phá Cơm đồng bào">
+              <img src="images/am-comdongbao.jpg" alt="Mâm cơm đồng bào xã Tân Lập" />
+            </div>
+            <p class="food-label">Mâm cơm vùng cao</p>
+            <h3>Cơm đồng bào</h3>
+            <p>
+              Hương lúa nương mới quyện cùng các món nướng dân dã, rau rừng và gia vị bản địa, trọn vẹn nhất khi quây quần bên bếp lửa giữa tiết trời vùng cao.
+            </p>
+            <button class="text-action" type="button" data-story="comdongbao">
+              Khám phá Cơm đồng bào
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+            </button>
+          </article>
+
+          <article class="food-item is-offset">
+            <div class="photo-frame" data-story="banhloc" role="button" tabindex="0" aria-label="Khám phá Bánh lọc Tân Lập">
+              <img src="images/am-banhloc.jpg" alt="Bánh lọc đặc sản xã Tân Lập" />
+            </div>
+            <p class="food-label">Đặc sản quà quê</p>
+            <h3>Bánh lọc Tân Lập</h3>
+            <p>
+              Lớp vỏ bột lọc dẻo trong ôm trọn phần nhân đậm đà, chấm cùng nước mắm ớt cay nồng, thích hợp thưởng thức tại chỗ và mang về làm quà.
+            </p>
+            <button class="text-action" type="button" data-story="banhloc">
+              Khám phá Bánh lọc Tân Lập
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="ban-do" class="section section-alt">
+      <div class="container">
+        <div class="directory-head">
+          <div>
+            <p class="section-index">05 Gợi ý cho chuyến ghé thăm</p>
+            <h2 class="section-title">Điểm dừng chân và sản vật</h2>
+          </div>
+
+          <div class="tab-nav" role="tablist" aria-label="Danh mục tra cứu">
+            <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab="panel-map">Bản đồ và 6 điểm dừng</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="panel-products">6 Nông sản đặc trưng</button>
+          </div>
+        </div>
+
+        <div id="panel-map" class="tab-panel is-active" role="tabpanel">
+          <div class="filter-nav" role="group" aria-label="Lọc theo loại hình">
+            <button class="filter-btn is-active" type="button" data-filter="all">Tất cả (6)</button>
+            <button class="filter-btn" type="button" data-filter="combo">Nhà hàng, cà phê, lưu trú</button>
+            <button class="filter-btn" type="button" data-filter="food">Nhà hàng</button>
+            <button class="filter-btn" type="button" data-filter="cafe">Cà phê, vườn dâu</button>
+            <button class="filter-btn" type="button" data-filter="sport">Thể thao</button>
+          </div>
+
+          <div class="map-grid">
+            <div id="map" aria-label="Bản đồ các điểm dừng chân tại xã Tân Lập"></div>
+            <div id="place-list" class="place-list"></div>
+          </div>
+        </div>
+
+        <div id="panel-products" class="tab-panel" role="tabpanel">
+          <div id="product-grid" class="product-grid"></div>
+          <p class="directory-footnote">
+            Hồ sơ mã QR truy xuất nguồn gốc cho 6 nhóm nông sản đặc trưng của xã Tân Lập đang được tiếp tục hoàn thiện và tích hợp.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4>Coming Tân Lập</h4>
+          <p>Không gian giới thiệu cảnh quan, văn hóa bản địa, con người, điểm dừng chân và sản vật xã Tân Lập, tỉnh Quảng Trị.</p>
+        </div>
+        <div>
+          <h4>Đơn vị thực hiện</h4>
+          <p class="footer-unit">Trung tâm Dịch vụ tổng hợp xã Tân Lập</p>
+          <p>Tổng hợp tư liệu hiện trạng, đối chiếu tọa độ và biên tập nội dung.</p>
+        </div>
+        <div>
+          <h4>Minh bạch dữ liệu</h4>
+          <p>Vị trí 6 điểm dịch vụ đang hoạt động và 2 điểm ngắm cảnh điện gió được đối chiếu trực tiếp qua Google Maps.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Trung tâm Dịch vụ tổng hợp xã Tân Lập</span>
+        <span>Quảng Trị</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <p id="drawer-kicker" class="drawer-kicker"></p>
+        <h3 id="drawer-title" class="drawer-title"></h3>
+        <p id="drawer-subtitle" class="drawer-subtitle"></p>
+      </div>
+      <button id="drawer-close" class="drawer-close" type="button">Đóng</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+    <button id="lightbox-close" class="lightbox-close" type="button">Đóng</button>
+    <img id="lightbox-img" src="" alt="Ảnh phóng to" />
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORIES = {
+        amaccao: {
+          kicker: "01 Cảnh quan săn mây",
+          title: "Điểm săn mây Điện gió Amaccao",
+          subtitle: "Chạm mây bên cánh gió",
+          images: ["images/amaccao-1.jpg", "images/amaccao-2.jpg", "images/amaccao-3.jpg"],
+          sections: [
+            {
+              heading: "Điểm nổi bật",
+              text: "Nằm trên triền đồi cao phía tây Quảng Trị, cụm Điện gió Amaccao có quy mô 49,2 MW gồm 12 trụ tua-bin, tạo nên khung cảnh giao hòa giữa công trình năng lượng xanh và biển mây đại ngàn."
+            },
+            {
+              heading: "Thời điểm lý tưởng",
+              text: "Từ 05:30 đến 07:00 sáng là lúc mây tụ dày quanh khu vực gần tua-bin số 10, thuận lợi để đón bình minh và ghi lại khung hình toàn cảnh."
+            }
+          ],
+          note: "Lưu ý hiện trạng: Đây là điểm ngắm cảnh và chụp ảnh ngoài trời. Người tham quan cần tuân thủ biển báo an toàn hành lang công trình điện gió, không dựng hàng quán kiên cố gần trụ.",
+          lat: 16.588312,
+          lng: 106.731198,
+          embedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7503.863312390884!2d106.73119829613869!3d16.588312061427693!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3140630031ac6db5%3A0x8bae5575c95e2689!2zU8SDbiBtw6J5IMSRaeG7h24gZ2nDsyBBbWFjY2FvIGfhuqduIHR1cmJpbmUgc-G7kSAxMA!5e1!3m2!1svi!2s!4v1798460745223!5m2!1svi!2s"
+        },
+        lienlap: {
+          kicker: "01 Cảnh quan săn mây",
+          title: "Điểm săn mây Điện gió Liên Lập",
+          subtitle: "Nơi mây dừng chân trên triền gió",
+          images: ["images/lienlap-1.jpg", "images/lienlap-2.jpg", "images/lienlap-3.jpg"],
+          sections: [
+            {
+              heading: "Điểm nổi bật",
+              text: "Với địa hình sườn đồi thoáng mở nhìn xuống thung lũng sâu, khu vực Điện gió Liên Lập là vị trí thuận lợi để quan sát dòng mây trôi qua những cánh quạt gió vào sáng sớm."
+            },
+            {
+              heading: "Trải nghiệm cảnh quan",
+              text: "Phù hợp cho hoạt động ngắm bình minh, chụp ảnh phong cảnh và cảm nhận bầu không khí trong lành, se lạnh của vùng cao Tân Lập."
+            }
+          ],
+          note: "Lưu ý hiện trạng: Điểm tham quan cảnh quan tự nhiên ngoài trời; du khách di chuyển cẩn trọng và tuân thủ quy định an toàn khu vực công trình.",
+          lat: 16.624441,
+          lng: 106.685678,
+          embedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d12650.591298693163!2d106.68567789459397!3d16.62444132921402!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x314087000db69249%3A0xf6b05abe0bb337a7!2zU8SDbiBtw6J5IGxpw6puIGzhuq1w!5e1!3m2!1svi!2s!4v1798460850015!5m2!1svi!2s"
+        },
+        lehoi: {
+          kicker: "02 Văn hóa bản địa",
+          title: "Lễ hội và tín ngưỡng",
+          subtitle: "Tạ ơn trời đất từ hạt lúa nương",
+          images: ["images/lehoi-1.jpg", "images/lehoi-2.jpg", "images/lehoi-3.jpg"],
+          sections: [
+            {
+              heading: "Lễ hội Mừng lúa mới và Mừng cơm mới",
+              text: "Là dấu mốc quan trọng trong năm của đồng bào Bru - Vân Kiều, lễ hội tái hiện chu kỳ canh tác nương rẫy từ khi phát rẫy, trỉa hạt đến ngày thu hoạch và giã những mẻ gạo đầu mùa."
+            },
+            {
+              heading: "Ý nghĩa cộng đồng",
+              text: "Dịp để bà con bày tỏ lòng biết ơn trời đất, thiên nhiên đã chở che cho mùa màng, đồng thời gắn kết các thế hệ trong bản làng."
+            }
+          ]
+        },
+        amnhac: {
+          kicker: "02 Văn hóa bản địa",
+          title: "Âm nhạc và dân ca truyền thống",
+          subtitle: "Khi núi rừng cất tiếng",
+          images: ["images/amnhac-1.jpg", "images/amnhac-2.jpg", "images/amnhac-3.jpg"],
+          sections: [
+            {
+              heading: "Nhạc cụ đại ngàn",
+              text: "Đời sống tinh thần của cộng đồng gắn liền với âm vang cồng chiêng trong ngày lễ hội, hòa cùng tiếng đàn Ta lư mộc mạc và tiếng sáo giữa núi rừng."
+            },
+            {
+              heading: "Làn điệu Tà Oải, xà nớt",
+              text: "Những làn điệu dân ca và hát giao duyên là phương tiện trao gửi tâm tình, chuyển tải lời răn dạy của người lớn tuổi và lưu giữ ký ức cộng đồng."
+            }
+          ]
+        },
+        khonggian: {
+          kicker: "02 Văn hóa bản địa",
+          title: "Không gian sống và cộng đồng",
+          subtitle: "Nếp nhà sàn và tình làng nghĩa xóm",
+          images: ["images/khonggian-1.jpg", "images/khonggian-2.jpg", "images/khonggian-3.jpg"],
+          sections: [
+            {
+              heading: "Nếp nhà sàn và canh tác nương rẫy",
+              text: "Kiến trúc nhà sàn thích ứng hài hòa với địa hình đồi núi, gắn chặt với tập quán canh tác thuận tự nhiên và sinh hoạt sum họp quanh bếp lửa."
+            },
+            {
+              heading: "Phong tục và trò chơi dân gian",
+              text: "Bản sắc bản địa còn thể hiện rõ qua các nghi lễ cưới hỏi truyền thống và những trò chơi dân gian rộn ràng mỗi dịp lễ hội."
+            }
+          ]
+        },
+        connguoi: {
+          kicker: "03 Con người Tân Lập",
+          title: "Nhịp sống chân thành và bền bỉ",
+          subtitle: "Mộc mạc trong nếp sống, nghĩa tình trong cách đối đãi",
+          images: ["images/connguoi-1.jpg", "images/connguoi-2.jpg", "images/connguoi-3.jpg"],
+          sections: [
+            {
+              heading: "Chân thành và hiếu khách",
+              text: "Người Tân Lập đón khách bằng sự cởi mở tự nhiên, từ lời chỉ đường tận tình đến ly cà phê rang mộc hay mâm cơm gia đình giản dị."
+            },
+            {
+              heading: "Bền bỉ giữ đất, giữ nghề",
+              text: "Giữa vùng cao nắng gió, bà con vẫn cần mẫn chăm chút từng vườn cà phê, gốc tiêu, mùa măng, củ nghệ và giữ lửa cho nghề bánh lọc, rượu men lá truyền thống."
+            }
+          ]
+        },
+        comdongbao: {
+          kicker: "04 Ẩm thực Tân Lập",
+          title: "Cơm đồng bào",
+          subtitle: "Hương vị mâm cơm vùng cao bên bếp lửa",
+          images: ["images/comdongbao-1.jpg", "images/comdongbao-2.jpg"],
+          sections: [
+            {
+              heading: "Nét riêng của mâm cơm bản địa",
+              text: "Hạt gạo nương dẻo thơm ăn kèm các món nướng, rau rừng và gia vị núi rừng mộc mạc, giữ trọn vị ngọt tự nhiên của nguyên liệu địa phương."
+            },
+            {
+              heading: "Không khí thưởng thức",
+              text: "Mâm cơm tròn vị nhất khi cùng gia đình, bạn bè quây quần giữa tiết trời mát lành đặc trưng của Tân Lập."
+            }
+          ]
+        },
+        banhloc: {
+          kicker: "04 Ẩm thực Tân Lập",
+          title: "Bánh lọc Tân Lập",
+          subtitle: "Đặc sản quà quê mộc mạc mà tinh tế",
+          images: ["images/banhloc-1.jpg", "images/banhloc-2.jpg"],
+          sections: [
+            {
+              heading: "Hương vị quen thuộc",
+              text: "Lớp vỏ bột lọc dẻo mềm, trong suốt để lộ phần nhân tôm thịt đậm đà bên trong, hòa quyện cùng nước mắm ớt cay nồng."
+            },
+            {
+              heading: "Quà tặng địa phương",
+              text: "Vừa là món ăn hằng ngày gần gũi, vừa thuận tiện đóng gói mang về làm quà sau mỗi chuyến ghé thăm."
+            }
+          ]
+        }
+      };
+
+      const PLACES = [
+        {
+          id: "may-farm",
+          name: "May Farm",
+          cat: "combo",
+          label: "Nhà hàng, cà phê, lưu trú, thể thao",
+          lat: 16.625255,
+          lng: 106.717562,
+          images: ["images/mayfarm-1.jpg", "images/mayfarm-2.jpg"],
+          desc: "Không gian xanh kết hợp dịch vụ nhà hàng, cà phê, lưu trú và hoạt động thể thao ngoài trời.",
+          embedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4743.942236732677!2d106.7175622759289!3d16.62525532431131!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31408779a460b63d%3A0xf75ce944e9b09b90!2sMay%20Farm!5e1!3m2!1svi!2s!4v1798423063166!5m2!1svi!2s"
+        },
+        {
+          id: "cheng-farm",
+          name: "Cheng Farm",
+          cat: "combo",
+          label: "Nhà hàng, cà phê, lưu trú",
+          lat: 16.608262,
+          lng: 106.713294,
+          images: ["images/chengfarm-1.jpg", "images/chengfarm-2.jpg"],
+          desc: "Điểm dừng chân nghỉ ngơi, thưởng thức cà phê và ẩm thực trong không gian gần gũi thiên nhiên.",
+          embedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4744.362156160779!2d106.71329397592969!3d16.608261724780952!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3140870063c7f2f3%3A0x89330fb606edb46!2sCheng%20Farm!5e1!3m2!1svi!2s!4v1798423101692!5m2!1svi!2s"
+        },
+        {
+          id: "nho-oi",
+          name: "Nhỏ ơi",
+          cat: "food",
+          label: "Nhà hàng",
+          lat: 16.611709,
+          lng: 106.701593,
+          images: ["images/nhooi-1.jpg", "images/nhooi-2.jpg"],
+          desc: "Nhà hàng phục vụ ẩm thực địa phương và các bữa ăn ấm cúng cho gia đình, nhóm khách.",
+          embedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4744.277000644326!2d106.70159327592918!3d16.61170922468592!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3140879dde8452f5%3A0x7944516f75249d11!2zTmjhu48gxqFpIQ!5e1!3m2!1svi!2s!4v1798423187844!5m2!1svi!2s"
+        },
+        {
+          id: "trac-moc",
+          name: "Trắc mộc",
+          cat: "food",
+          label: "Nhà hàng",
+          lat: 16.628316,
+          lng: 106.712180,
+          images: ["images/tracmoc-1.jpg", "images/tracmoc-2.jpg"],
+          desc: "Không gian nhà hàng sân vườn thoáng đãng, thuận tiện tiếp khách và thưởng thức món ngon địa phương.",
+          embedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4743.86655864822!2d106.71218047592897!3d16.628316124226373!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x314087001cb91981%3A0x69659b907d93e844!2zVHLhuq9jIE3hu5ljIEdhcmRlbg!5e1!3m2!1svi!2s!4v1798423314321!5m2!1svi!2s"
+        },
+        {
+          id: "pine-hill",
+          name: "Pine Hill Retreat",
+          cat: "cafe",
+          label: "Cà phê, vườn dâu",
+          lat: 16.634621,
+          lng: 106.716780,
+          images: ["images/pinehill-1.jpg", "images/pinehill-2.jpg"],
+          desc: "Điểm thưởng thức cà phê giữa đồi thông kết hợp tham quan và trải nghiệm vườn dâu.",
+          embedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d13672.907849873629!2d106.7167795!3d16.6346214!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31408772277decd7%3A0x61e921d0b9c5e826!2sPine%20Hill%20Retreat!5e1!3m2!1svi!2s!4v1798443104383!5m2!1svi!2s"
+        },
+        {
+          id: "pickleball",
+          name: "Hướng Hóa Pickleball",
+          cat: "sport",
+          label: "Thể thao",
+          lat: 16.627385,
+          lng: 106.718748,
+          images: ["images/pickleball-1.jpg", "images/pickleball-2.jpg"],
+          desc: "Cụm sân thể thao phục vụ nhu cầu rèn luyện sức khỏe và giao lưu cộng đồng.",
+          embedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4743.889588886726!2d106.71874817592948!3d16.627384724252856!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x314087b04601b44b%3A0xb9cf3894d54468f9!2zSMaw4bubbmcgSMOzYSBQaWNrbGViYWxs!5e1!3m2!1svi!2s!4v1798443169303!5m2!1svi!2s"
+        }
+      ];
+
+      const PRODUCTS = [
+        { name: "Bánh bột lọc Tân Lập", img: "images/ns-banhloc.jpg", desc: "Đặc sản ẩm thực quê nhà, bột dẻo trong, nhân đậm đà, thuận tiện mang về làm quà." },
+        { name: "Rượu Làng Hào", img: "images/ns-ruoulanghao.jpg", desc: "Rượu men lá vùng cao ủ theo bí quyết truyền thống, hương thơm êm dịu." },
+        { name: "Café Thảo Nguyên", img: "images/ns-caphe.jpg", desc: "Cà phê rang mộc mang trọn hương vị đặc trưng của vùng đất đỏ bazan." },
+        { name: "Măng", img: "images/ns-mang.jpg", desc: "Sản vật theo mùa từ núi rừng địa phương, tươi giòn và tự nhiên." },
+        { name: "Tiêu", img: "images/ns-tieu.jpg", desc: "Hạt tiêu chắc mẩy, cay nồng và thơm đặc trưng của vùng cao Quảng Trị." },
+        { name: "Tinh bột nghệ", img: "images/ns-tinhbotnghe.jpg", desc: "Sản phẩm chế biến sâu, mịn đẹp, giữ trọn dưỡng chất tự nhiên." }
+      ];
+
+      /* Xu ly anh du phong sach, khong hien icon vo anh */
+      function bindImageFallbacks(root) {
+        root.querySelectorAll("img").forEach((img) => {
+          img.addEventListener("error", () => {
+            const fb = img.dataset.fallback;
+            if (fb && img.dataset.triedFallback !== "1") {
+              img.dataset.triedFallback = "1";
+              img.src = fb;
+            } else if (img.closest(".gallery-btn")) {
+              img.closest(".gallery-btn").remove();
+            } else {
+              img.style.visibility = "hidden";
+            }
+          });
+        });
+      }
+
+      /* Render danh sach nong san */
+      const productGrid = document.getElementById("product-grid");
+      productGrid.innerHTML = PRODUCTS.map((item) => `
+        <article class="product-item">
+          <div class="photo-frame">
+            <img src="${item.img}" alt="${item.name}" loading="lazy" />
+          </div>
+          <h3>${item.name}</h3>
+          <p>${item.desc}</p>
+        </article>
+      `).join("");
+
+      /* Ban do so Leaflet (mac dinh Ve tinh + Ten duong hop nen toi) */
+      const map = L.map("map", { scrollWheelZoom: false }).setView([16.621, 106.713], 14);
+
+      const googleHybrid = L.tileLayer("https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", {
+        maxZoom: 20,
+        subdomains: ["mt0", "mt1", "mt2", "mt3"],
+        attribution: "Google Maps"
+      });
+      const googleRoad = L.tileLayer("https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
+        maxZoom: 20,
+        subdomains: ["mt0", "mt1", "mt2", "mt3"],
+        attribution: "Google Maps"
+      });
+      const esriSat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: "Esri"
+      });
+
+      googleHybrid.addTo(map);
+      L.control.layers({
+        "Vệ tinh và tên đường": googleHybrid,
+        "Bản đồ đường phố": googleRoad,
+        "Ảnh vệ tinh (Esri)": esriSat
+      }).addTo(map);
+
+      const markers = {};
+      PLACES.forEach((place) => {
+        markers[place.id] = L.marker([place.lat, place.lng])
+          .addTo(map)
+          .bindPopup(`<strong>${place.name}</strong><br>${place.label}<br>Đang hoạt động`);
+      });
+
+      const placeListEl = document.getElementById("place-list");
+      function renderPlaces(filter) {
+        const filtered = filter === "all" ? PLACES : PLACES.filter((p) => p.cat === filter);
+        placeListEl.innerHTML = filtered.map((place) => `
+          <article class="place-row">
+            <div class="place-row-head">
+              <h3>${place.name}</h3>
+              <span class="place-status">Đang hoạt động</span>
+            </div>
+            <p class="place-type">${place.label}</p>
+            <div class="place-actions">
+              <button class="place-action-btn" type="button" data-focus-place="${place.id}">Định vị trên bản đồ</button>
+              <button class="place-action-btn" type="button" data-place="${place.id}">Xem ảnh và chỉ đường</button>
+            </div>
+          </article>
+        `).join("");
+
+        PLACES.forEach((place) => {
+          const visible = filter === "all" || place.cat === filter;
+          if (visible && !map.hasLayer(markers[place.id])) markers[place.id].addTo(map);
+          if (!visible && map.hasLayer(markers[place.id])) map.removeLayer(markers[place.id]);
+        });
+      }
+
+      /* Drawer doc chi tiet & Lightbox */
+      const drawer = document.getElementById("drawer");
+      const drawerBackdrop = document.getElementById("drawer-backdrop");
+      const drawerKicker = document.getElementById("drawer-kicker");
+      const drawerTitle = document.getElementById("drawer-title");
+      const drawerSubtitle = document.getElementById("drawer-subtitle");
+      const drawerBody = document.getElementById("drawer-body");
+      const drawerCloseBtn = document.getElementById("drawer-close");
+
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightbox-img");
+      const lightboxCloseBtn = document.getElementById("lightbox-close");
+      let lastFocusedEl = null;
+
+      function buildGallery(images, alt) {
+        if (!images || !images.length) return "";
+        return `
+          <div class="drawer-gallery">
+            ${images.map((src) => `
+              <button class="gallery-btn" type="button" data-zoom="${src}" aria-label="Phóng to ảnh ${alt}">
+                <img src="${src}" alt="${alt}" />
+              </button>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      function buildMapBlock(embedUrl, lat, lng) {
+        if (!embedUrl) return "";
+        return `
+          <div class="drawer-map">
+            <iframe src="${embedUrl}" title="Vị trí trên bản đồ" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            <a class="btn-primary" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}">
+              Mở chỉ đường trên Google Maps
+            </a>
+          </div>
+        `;
+      }
+
+      function openDrawer(config) {
+        lastFocusedEl = document.activeElement;
+        drawerKicker.textContent = config.kicker;
+        drawerTitle.textContent = config.title;
+        drawerSubtitle.textContent = config.subtitle || "";
+
+        const sectionsHtml = (config.sections || [])
+          .map((sec) => `<h4>${sec.heading}</h4><p>${sec.text}</p>`)
+          .join("");
+        const noteHtml = config.note ? `<div class="drawer-note">${config.note}</div>` : "";
+
+        drawerBody.innerHTML =
+          buildGallery(config.images, config.title) +
+          `<div class="drawer-prose">${sectionsHtml}</div>` +
+          noteHtml +
+          buildMapBlock(config.embedUrl, config.lat, config.lng);
+
+        bindImageFallbacks(drawerBody);
+        drawerBody.scrollTop = 0;
+        drawer.classList.add("is-open");
+        drawerBackdrop.classList.add("is-open");
+        drawer.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        drawerCloseBtn.focus();
+      }
+
+      function closeDrawer() {
+        if (!drawer.classList.contains("is-open")) return;
+        drawer.classList.remove("is-open");
+        drawerBackdrop.classList.remove("is-open");
+        drawer.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        if (lastFocusedEl && typeof lastFocusedEl.focus === "function") lastFocusedEl.focus();
+      }
+
+      function openLightbox(src) {
+        lightboxImg.src = src;
+        lightbox.classList.add("is-open");
+        lightboxCloseBtn.focus();
+      }
+
+      function closeLightbox() {
+        if (!lightbox.classList.contains("is-open")) return;
+        lightbox.classList.remove("is-open");
+        lightboxImg.src = "";
+      }
+
+      /* Menu di dong */
+      const mobileDrawer = document.getElementById("mobile-drawer");
+      const menuOpenBtn = document.getElementById("menu-open-btn");
+      const menuCloseBtn = document.getElementById("menu-close-btn");
+
+      function setMobileMenu(open) {
+        mobileDrawer.classList.toggle("is-open", open);
+        mobileDrawer.setAttribute("aria-hidden", String(!open));
+        menuOpenBtn.setAttribute("aria-expanded", String(open));
+        document.body.style.overflow = open ? "hidden" : "";
+      }
+
+      menuOpenBtn.addEventListener("click", () => setMobileMenu(true));
+      menuCloseBtn.addEventListener("click", () => setMobileMenu(false));
+      mobileDrawer.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => setMobileMenu(false));
+      });
+
+      /* Dieu khien video nen Hero */
+      const heroVideo = document.getElementById("hero-video");
+      const videoToggleBtn = document.getElementById("video-toggle");
+      if (heroVideo && videoToggleBtn) {
+        heroVideo.addEventListener("error", () => {
+          heroVideo.style.display = "none";
+          videoToggleBtn.style.display = "none";
+        });
+        videoToggleBtn.addEventListener("click", () => {
+          if (heroVideo.paused) {
+            heroVideo.play();
+            videoToggleBtn.textContent = "Tạm dừng video";
+            videoToggleBtn.setAttribute("aria-pressed", "false");
+          } else {
+            heroVideo.pause();
+            videoToggleBtn.textContent = "Phát tiếp video";
+            videoToggleBtn.setAttribute("aria-pressed", "true");
+          }
+        });
+      }
+
+      /* Uy quyen su kien tap trung */
+      document.addEventListener("click", (event) => {
+        const storyTrigger = event.target.closest("[data-story]");
+        if (storyTrigger) {
+          const item = STORIES[storyTrigger.dataset.story];
+          if (item) openDrawer(item);
+          return;
+        }
+
+        const placeTrigger = event.target.closest("[data-place]");
+        if (placeTrigger) {
+          const place = PLACES.find((p) => p.id === placeTrigger.dataset.place);
+          if (place) {
+            openDrawer({
+              kicker: "Điểm dừng chân đang hoạt động",
+              title: place.name,
+              subtitle: place.label,
+              images: place.images,
+              sections: [{ heading: "Thông tin điểm dừng", text: place.desc }],
+              lat: place.lat,
+              lng: place.lng,
+              embedUrl: place.embedUrl
+            });
+          }
+          return;
+        }
+
+        const focusTrigger = event.target.closest("[data-focus-place]");
+        if (focusTrigger) {
+          const place = PLACES.find((p) => p.id === focusTrigger.dataset.focusPlace);
+          if (place) {
+            map.setView([place.lat, place.lng], 16, { animate: true });
+            markers[place.id].openPopup();
+          }
+          return;
+        }
+
+        const tabTrigger = event.target.closest("[data-tab]");
+        if (tabTrigger) {
+          const targetId = tabTrigger.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach((btn) => {
+            const active = btn.dataset.tab === targetId;
+            btn.classList.toggle("is-active", active);
+            btn.setAttribute("aria-selected", String(active));
+          });
+          document.querySelectorAll(".tab-panel").forEach((panel) => {
+            panel.classList.toggle("is-active", panel.id === targetId);
+          });
+          if (targetId === "panel-map") setTimeout(() => map.invalidateSize(), 150);
+          return;
+        }
+
+        const filterTrigger = event.target.closest("[data-filter]");
+        if (filterTrigger) {
+          document.querySelectorAll(".filter-btn").forEach((btn) => {
+            btn.classList.toggle("is-active", btn === filterTrigger);
+          });
+          renderPlaces(filterTrigger.dataset.filter);
+          return;
+        }
+
+        const zoomTrigger = event.target.closest("[data-zoom]");
+        if (zoomTrigger) {
+          openLightbox(zoomTrigger.dataset.zoom);
+        }
+      });
+
+      /* Ho tro mo anh/bai bang phim Enter/Space tren khung anh */
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          if (lightbox.classList.contains("is-open")) {
+            closeLightbox();
+          } else if (drawer.classList.contains("is-open")) {
+            closeDrawer();
+          } else if (mobileDrawer.classList.contains("is-open")) {
+            setMobileMenu(false);
+          }
+          return;
+        }
+        if ((event.key === "Enter" || event.key === " ") && document.activeElement.matches("[data-story][role='button']")) {
+          event.preventDefault();
+          const item = STORIES[document.activeElement.dataset.story];
+          if (item) openDrawer(item);
+        }
+      });
+
+      drawerCloseBtn.addEventListener("click", closeDrawer);
+      drawerBackdrop.addEventListener("click", closeDrawer);
+      lightboxCloseBtn.addEventListener("click", closeLightbox);
+      lightbox.addEventListener("click", (event) => {
+        if (event.target === lightbox) closeLightbox();
+      });
+
+      /* Header va trang thai muc dang xem khi cuon trang */
+      const headerEl = document.getElementById("site-header");
+      const navLinks = Array.from(document.querySelectorAll(".main-nav a"));
+      const observedSections = ["san-may", "van-hoa", "con-nguoi", "am-thuc", "ban-do"]
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+
+      function syncHeaderState() {
+        const y = window.scrollY;
+        headerEl.classList.toggle("is-scrolled", y > 40);
+
+        let currentId = "";
+        observedSections.forEach((sec) => {
+          if (y >= sec.offsetTop - 160) currentId = sec.id;
+        });
+        navLinks.forEach((link) => {
+          link.classList.toggle("is-active", link.getAttribute("href") === `#${currentId}`);
+        });
+      }
+
+      window.addEventListener("scroll", syncHeaderState, { passive: true });
+
+      bindImageFallbacks(document);
+      renderPlaces("all");
+      syncHeaderState();
+    })();
+  </script>
+</body>
+</html>
